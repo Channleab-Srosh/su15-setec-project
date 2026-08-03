@@ -1,0 +1,97 @@
+{#{% extends "layouts/base.html" %}#}
+{#{% block title %}Apply Loan{% endblock %}#}
+{#{% block content %}#}
+{#<div class="row justify-content-center">#}
+{#  <div class="col-md-6">#}
+{#    <div class="card">#}
+{#      <div class="card-header"><h4>Apply for Loan</h4></div>#}
+{#      <div class="card-body">#}
+{#        <form method="POST">#}
+{#          <div class="mb-3"><label>Borrower</label><select name="borrower_id" class="form-control" required>#}
+{#            <option value="">Select</option>#}
+{#            {% for b in borrowers %}#}
+{#            <option value="{{ b.borrower_id }}">{{ b.full_name }}</option>#}
+{#            {% endfor %}#}
+{#          </select></div>#}
+{#          <div class="mb-3"><label>Loan Amount ($)</label><input type="number" step="0.01" name="loan_amount" class="form-control" required></div>#}
+{#          <div class="mb-3"><label>Interest Rate (%)</label><input type="number" step="0.01" name="interest_rate" class="form-control" required></div>#}
+{#          <div class="mb-3"><label>Duration (months)</label><input type="number" name="duration_month" class="form-control" required></div>#}
+{#          <button type="submit" class="btn btn-primary">Submit</button>#}
+{#          <a href="{{ url_for('loans.index') }}" class="btn btn-secondary">Cancel</a>#}
+{#        </form>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{#</div>#}
+{#{% endblock %}#}
+
+
+{% extends "layouts/base.html" %}
+{% block title %}Apply Loan{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-file-document-edit-outline"></i>
+        </span> Apply for Loan
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('loans.index') }}">Loans</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Apply</li>
+        </ul>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-1">New Loan Application</h5>
+                <p class="text-muted small mb-4">Fill in the details below to submit a loan application for a borrower.</p>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Borrower</label>
+                        <select name="borrower_id" class="form-select" required>
+                            <option value="">Select a borrower</option>
+                            {% for b in borrowers %}
+                            <option value="{{ b.borrower_id }}">{{ b.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Loan Amount ($)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" name="loan_amount" class="form-control" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Interest Rate (%)</label>
+                            <div class="input-group">
+                                <input type="number" step="0.01" name="interest_rate" class="form-control" placeholder="0.00" required>
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Duration (months)</label>
+                        <input type="number" name="duration_month" class="form-control" placeholder="e.g. 12" required>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gradient-primary">
+                            <i class="mdi mdi-check"></i> Submit Application
+                        </button>
+                        <a href="{{ url_for('loans.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

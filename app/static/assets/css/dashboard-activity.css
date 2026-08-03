@@ -1,0 +1,114 @@
+:root {
+    --lh-primary: #6C4DF6;
+    --lh-primary-dark: #5B3FE0;
+    --lh-secondary: #8B5CF6;
+    --lh-tile-bg: #F2EFFE;
+    --lh-tile-border: #7F77DD;
+    --lh-tile-text-strong: #3C3489;
+    --lh-tile-text-title: #26215C;
+    --lh-surface: #ffffff;
+    --lh-surface-muted: #F8F7FC;
+    --lh-text-secondary: #64748B;
+    --lh-border: #E5E7EB;
+    --lh-grid: #EEF0F4;
+}
+
+.activity-card-body {
+    padding-bottom: 8px;
+}
+
+.activity-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.activity-card-header h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    color: #1E293B;
+}
+
+.activity-card-subtitle {
+    font-size: 13px;
+    color: var(--lh-text-secondary);
+    margin: 0 0 18px;
+}
+
+.range-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--lh-surface-muted);
+    border-radius: 8px;
+    padding: 3px;
+}
+
+.range-tabs button {
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--lh-text-secondary);
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.range-tabs button.active {
+    background: var(--lh-surface);
+    color: #1E293B;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.metric-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.metric-tile {
+    cursor: pointer;
+    background: var(--lh-surface-muted);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.metric-tile.active {
+    background: var(--lh-tile-bg);
+    border-color: var(--lh-tile-border);
+}
+
+.metric-tile .metric-label {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: var(--lh-text-secondary);
+}
+
+.metric-tile.active .metric-label {
+    color: var(--lh-tile-text-strong);
+}
+
+.metric-tile .metric-value {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+    color: #1E293B;
+}
+
+.metric-tile.active .metric-value {
+    color: var(--lh-tile-text-title);
+}
+
+.activity-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    margin-top: 16px;
+}

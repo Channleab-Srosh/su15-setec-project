@@ -1,0 +1,254 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<style>
+    .is-invalid {
+        border-color: #dc3545;
+    }
+    .invalid-feedback {
+        display: none;
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    .invalid-feedback.show {
+        display: block;
+    }
+</style>
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-account-plus"></i>
+        </span> {{ 'Edit' if borrower else 'Add' }} Borrower
+    </h3>
+</div>
+<div class="row">
+    <div class="col-md-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <!-- form fields -->
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name"
+                               value="{{ form_data.full_name if form_data else borrower.full_name if borrower else '' }}">
+                        <div class="invalid-feedback" id="full_name_error"></div>
+                    </div>
+{#                    <div class="mb-3">#}
+{#                        <label>Full Name *</label>#}
+{#                        <input type="text" name="full_name" class="form-control"#}
+{#                               value="{{ form_data.full_name if form_data else borrower.full_name if borrower else '' }}">#}
+{#                    </div>#}
+                    <div class="mb-3">
+                        <label>Gender *</label>
+{#                        <select name="gender">#}
+{#                            <option value="">Select gender</option>#}
+{#                            <option value="Male" {% if (form_data.gender if form_data else borrower.gender if borrower else '') == 'Male' %}selected{% endif %}>Male</option>#}
+{#                            <option value="Female" {% if (form_data.gender if form_data else borrower.gender if borrower else '') == 'Female' %}selected{% endif %}>Female</option>#}
+{#                        </select>#}
+                        <select name="gender" class="form-control" required>
+                            <option value="">Select</option>
+                            <option value="Male" {% if borrower and borrower.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if borrower and borrower.gender == 'Female' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Date of Birth</label>
+                        <input type="date" name="date_of_birth" class="form-control" value="{{ borrower.date_of_birth if borrower else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control" value="{{ borrower.phone if borrower else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ borrower.email if borrower else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Address</label>
+                        <textarea name="address" class="form-control" rows="2">{{ borrower.address if borrower else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>National ID</label>
+                        <input type="text" name="national_id" class="form-control" value="{{ borrower.national_id if borrower else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Occupation</label>
+                        <input type="text" name="occupation" class="form-control" value="{{ borrower.occupation if borrower else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Monthly Income ($)</label>
+                        <input type="number" step="0.01" name="monthly_income" class="form-control" value="{{ borrower.monthly_income if borrower else '' }}">
+                    </div>
+                    {% if borrower %}
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="ACTIVE" {% if borrower.status == 'ACTIVE' %}selected{% endif %}>ACTIVE</option>
+                            <option value="INACTIVE" {% if borrower.status == 'INACTIVE' %}selected{% endif %}>INACTIVE</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-gradient-primary">{{ 'Update' if borrower else 'Create' }}</button>
+                    <a href="{{ url_for('borrowers.index') }}" class="btn btn-light">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('borrowerForm');  // make sure the form has id="borrowerForm"
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const required = ['full_name', 'gender', 'phone', 'email', 'address', 'national_id', 'occupation', 'monthly_income'];
+                let missing = [];
+                required.forEach(field => {
+                    const el = form.querySelector(`[name="${field}"]`);
+                    if (el && !el.value.trim()) {
+                        missing.push(field.replace('_', ' ').toUpperCase());
+                    }
+                });
+                if (missing.length) {
+                    e.preventDefault();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Missing Required Fields',
+                        html: `Please fill in: <br> ${missing.join('<br>')}`,
+                    });
+                    return false;
+                }
+                // Optional: email/phone format validation (redundant but good UX)
+                const email = form.querySelector('[name="email"]').value.trim();
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                if (!emailPattern.test(email)) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'error', title: 'Invalid Email', text: 'Enter a valid email address.' });
+                    return false;
+                }
+                const phone = form.querySelector('[name="phone"]').value.trim();
+                const phoneClean = phone.replace(/[^\d+]/g, '');
+                if (phoneClean.length < 7) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'error', title: 'Invalid Phone', text: 'Phone must have at least 7 digits.' });
+                    return false;
+                }
+            });
+        }
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('borrowerForm');
+        if (!form) return;
+
+        // Validation rules for each field
+        const validators = {
+            full_name: {
+                validate: (val) => val.trim() !== '',
+                message: 'Full name is required.'
+            },
+            gender: {
+                validate: (val) => val !== '',
+                message: 'Please select a gender.'
+            },
+            phone: {
+                validate: (val) => {
+                    const cleaned = val.replace(/[^\d+]/g, '');
+                    return cleaned.length >= 7;
+                },
+                message: 'Phone must have at least 7 digits.'
+            },
+            email: {
+                validate: (val) => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val),
+                message: 'Enter a valid email address.'
+            },
+            address: {
+                validate: (val) => val.trim() !== '',
+                message: 'Address is required.'
+            },
+            national_id: {
+                validate: (val) => val.trim() !== '',
+                message: 'National ID is required.'
+            },
+            occupation: {
+                validate: (val) => val.trim() !== '',
+                message: 'Occupation is required.'
+            },
+            monthly_income: {
+                validate: (val) => {
+                    if (val.trim() === '') return false;
+                    return !isNaN(parseFloat(val)) && isFinite(val);
+                },
+                message: 'Monthly income must be a number.'
+            }
+        };
+
+        // Function to validate a single field
+        function validateField(field) {
+            const name = field.name;
+            const validator = validators[name];
+            if (!validator) return true;
+            const value = field.value;
+            const isValid = validator.validate(value);
+            const errorDiv = document.getElementById(name + '_error');
+            if (errorDiv) {
+                if (!isValid) {
+                    field.classList.add('is-invalid');
+                    errorDiv.textContent = validator.message;
+                    errorDiv.classList.add('show');
+                } else {
+                    field.classList.remove('is-invalid');
+                    errorDiv.classList.remove('show');
+                }
+            }
+            return isValid;
+        }
+
+        // Attach blur and input events to each field
+        Object.keys(validators).forEach(fieldName => {
+            const field = form.querySelector(`[name="${fieldName}"]`);
+            if (field) {
+                field.addEventListener('blur', function() {
+                    validateField(this);
+                });
+                field.addEventListener('input', function() {
+                    // Clear error if already valid
+                    if (this.classList.contains('is-invalid')) {
+                        validateField(this);
+                    }
+                });
+            }
+        });
+
+        // On submit – validate all fields and show SweetAlert if any error
+        form.addEventListener('submit', function(e) {
+            let allValid = true;
+            Object.keys(validators).forEach(fieldName => {
+                const field = form.querySelector(`[name="${fieldName}"]`);
+                if (field && !validateField(field)) {
+                    allValid = false;
+                }
+            });
+
+            if (!allValid) {
+                e.preventDefault();
+                // Optional: scroll to the first error
+                const firstError = form.querySelector('.is-invalid');
+                if (firstError) {
+                    firstError.focus();
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Please fix the errors',
+                    text: 'Check the highlighted fields.',
+                });
+                return false;
+            }
+
+            // Additional duplicate check is done server‑side, so we let it submit.
+            // If you want a client‑side duplicate check, we could add an AJAX call,
+            // but for now we rely on the server.
+        });
+    });
+</script>
+{% endblock %}

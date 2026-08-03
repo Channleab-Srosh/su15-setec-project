@@ -1,0 +1,22 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                {% for category, message in messages %}
+                    // Use the SwalHelper for consistent flash messages
+                    if (typeof SwalHelper !== 'undefined') {
+                        {% if category == 'success' %}
+                            SwalHelper.success('{{ message|safe }}');
+                        {% elif category == 'danger' or category == 'error' %}
+                            SwalHelper.error('{{ message|safe }}');
+                        {% elif category == 'warning' %}
+                            SwalHelper.warning('{{ message|safe }}');
+                        {% else %}
+                            SwalHelper.info('{{ message|safe }}');
+                        {% endif %}
+                    }
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
+{% endwith %}

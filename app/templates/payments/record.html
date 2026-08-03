@@ -1,0 +1,270 @@
+{#{% extends "layouts/base.html" %}#}
+{#{% block title %}Record Payment{% endblock %}#}
+{#{% block content %}#}
+{#<div class="row justify-content-center">#}
+{#  <div class="col-md-6">#}
+{#    <div class="card">#}
+{#      <div class="card-header"><h4>Record Payment – Installment #{{ schedule.installment_no }}</h4></div>#}
+{#      <div class="card-body">#}
+{#        <p><strong>Loan ID:</strong> {{ schedule.loan_id }}</p>#}
+{#        <p><strong>Due Date:</strong> {{ schedule.due_date }}</p>#}
+{#        <p><strong>Total Payment:</strong> ${{ schedule.total_payment }}</p>#}
+{#        <form method="POST">#}
+{#          <div class="mb-3"><label>Amount Paid</label><input type="number" step="0.01" name="amount_paid" class="form-control" required></div>#}
+{#          <div class="mb-3"><label>Payment Method</label>#}
+{#            <select name="payment_method" class="form-control" required>#}
+{#              <option value="">Select</option>#}
+{#              <option value="Cash">Cash</option>#}
+{#              <option value="Bank">Bank</option>#}
+{#              <option value="ABA">ABA</option>#}
+{#              <option value="ACLEDA">ACLEDA</option>#}
+{#            </select>#}
+{#          </div>#}
+{#          <button type="submit" class="btn btn-success">Record</button>#}
+{#          <a href="{{ url_for('loans.index') }}" class="btn btn-secondary">Cancel</a>#}
+{#        </form>#}
+{#      </div>#}
+{#    </div>#}
+{#  </div>#}
+{#</div>#}
+{#{% endblock %}#}
+
+{#{% extends "layouts/base.html" %}#}
+{#{% block title %}Record Payment{% endblock %}#}
+{#{% block content %}#}
+{#<div class="page-header">#}
+{#    <h3 class="page-title">#}
+{#        <span class="page-title-icon bg-gradient-primary text-white me-2">#}
+{#            <i class="mdi mdi-cash-check"></i>#}
+{#        </span> Record Payment#}
+{#    </h3>#}
+{#    <nav aria-label="breadcrumb">#}
+{#        <ul class="breadcrumb">#}
+{#            <li class="breadcrumb-item"><a href="{{ url_for('loans.index') }}">Loans</a></li>#}
+{#            <li class="breadcrumb-item active" aria-current="page">Record Payment</li>#}
+{#        </ul>#}
+{#    </nav>#}
+{#</div>#}
+{##}
+{#<div class="row justify-content-center">#}
+{#    <div class="col-md-7">#}
+{#        <div class="card">#}
+{#            <div class="card-body">#}
+{#                <h5 class="mb-1">Installment #{{ schedule.installment_no }}</h5>#}
+{#                <p class="text-muted small mb-3">Loan #{{ schedule.loan_id }}</p>#}
+{##}
+{#                <div class="summary-box mb-4">#}
+{#                    <div class="summary-item">#}
+{#                        <span class="summary-label">Due Date</span>#}
+{#                        <span class="summary-value">{{ schedule.due_date }}</span>#}
+{#                    </div>#}
+{#                    <div class="summary-item">#}
+{#                        <span class="summary-label">Total Payment</span>#}
+{#                        <span class="summary-value">${{ '{:,.2f}'.format(schedule.total_payment|float) }}</span>#}
+{#                    </div>#}
+{#                    <div class="summary-item">#}
+{#                        <span class="summary-label">Borrower</span>#}
+{#                        <span class="summary-value">{{ schedule.loan.borrower.full_name }}</span>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <form method="POST">#}
+{#                    <div class="row">#}
+{#                        <div class="col-md-6 mb-3">#}
+{#                            <label class="form-label">Amount Paid</label>#}
+{#                            <div class="input-group">#}
+{#                                <span class="input-group-text">$</span>#}
+{#                                <input type="number" step="0.01" name="amount_paid" class="form-control" placeholder="0.00" required>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                        <div class="col-md-6 mb-3">#}
+{#                            <label class="form-label">Payment Method</label>#}
+{#                            <select name="payment_method" id="paymentMethod" class="form-select" required>#}
+{#                                <option value="">Select</option>#}
+{#                                <option value="Cash">Cash</option>#}
+{#                                <option value="Bank">Bank</option>#}
+{#                                <option value="ABA">ABA</option>#}
+{#                                <option value="ACLEDA">ACLEDA</option>#}
+{#                            </select>#}
+{#                        </div>#}
+{#                    </div>#}
+{##}
+{#                    <div class="mb-4" id="referenceField" style="display:none;">#}
+{#                        <label class="form-label">Reference / Transaction No.</label>#}
+{#                        <input type="text" name="reference_no" class="form-control" placeholder="e.g. bank slip no., ABA/ACLEDA transaction ID">#}
+{#                        <div class="form-text">Used to trace this payment back to the bank statement or payment gateway.</div>#}
+{#                    </div>#}
+{##}
+{#                    <div class="d-flex gap-2">#}
+{#                        <button type="submit" class="btn btn-gradient-success">#}
+{#                            <i class="mdi mdi-check"></i> Record Payment#}
+{#                        </button>#}
+{#                        <a href="{{ url_for('loans.index') }}" class="btn btn-outline-secondary">Cancel</a>#}
+{#                    </div>#}
+{#                </form>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<style>#}
+{#.summary-box {#}
+{#    background: #f5f6fa;#}
+{#    border-radius: 10px;#}
+{#    padding: 12px 16px;#}
+{#    display: grid;#}
+{#    grid-template-columns: repeat(3, minmax(0, 1fr));#}
+{#    gap: 12px;#}
+{#}#}
+{#.summary-item {#}
+{#    display: flex;#}
+{#    flex-direction: column;#}
+{#}#}
+{#.summary-label {#}
+{#    font-size: 12px;#}
+{#    color: #8a94a6;#}
+{#    margin-bottom: 2px;#}
+{#}#}
+{#.summary-value {#}
+{#    font-size: 14px;#}
+{#    font-weight: 600;#}
+{#}#}
+{#</style>#}
+{##}
+{#<script>#}
+{#(function() {#}
+{#    const methodSelect = document.getElementById('paymentMethod');#}
+{#    const referenceField = document.getElementById('referenceField');#}
+{##}
+{#    function toggleReferenceField() {#}
+{#        referenceField.style.display = (methodSelect.value && methodSelect.value !== 'Cash') ? '' : 'none';#}
+{#    }#}
+{##}
+{#    if (methodSelect) {#}
+{#        methodSelect.addEventListener('change', toggleReferenceField);#}
+{#        toggleReferenceField();#}
+{#    }#}
+{#})();#}
+{#</script>#}
+{#{% endblock %}#}
+
+
+
+{% extends "layouts/base.html" %}
+{% block title %}Record Payment{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-cash-check"></i>
+        </span> Record Payment
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('loans.index') }}">Loans</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Record Payment</li>
+        </ul>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-1">Installment #{{ schedule.installment_no }}</h5>
+                <p class="text-muted small mb-3">Loan #{{ schedule.loan_id }}</p>
+
+                <div class="summary-box mb-4">
+                    <div class="summary-item">
+                        <span class="summary-label">Due Date</span>
+                        <span class="summary-value">{{ schedule.due_date }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Total Payment</span>
+                        <span class="summary-value">${{ '{:,.2f}'.format(schedule.total_payment|float) }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Borrower</span>
+                        <span class="summary-value">{{ borrower_name }}</span>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Amount Paid</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" name="amount_paid" class="form-control" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Payment Method</label>
+                            <select name="payment_method" id="paymentMethod" class="form-select" required>
+                                <option value="">Select</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank">Bank</option>
+                                <option value="ABA">ABA</option>
+                                <option value="ACLEDA">ACLEDA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4" id="referenceField" style="display:none;">
+                        <label class="form-label">Reference / Transaction No.</label>
+                        <input type="text" name="reference_no" class="form-control" placeholder="e.g. bank slip no., ABA/ACLEDA transaction ID">
+                        <div class="form-text">Used to trace this payment back to the bank statement or payment gateway.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gradient-success">
+                            <i class="mdi mdi-check"></i> Record Payment
+                        </button>
+                        <a href="{{ url_for('loans.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.summary-box {
+    background: #f5f6fa;
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.summary-item {
+    display: flex;
+    flex-direction: column;
+}
+.summary-label {
+    font-size: 12px;
+    color: #8a94a6;
+    margin-bottom: 2px;
+}
+.summary-value {
+    font-size: 14px;
+    font-weight: 600;
+}
+</style>
+
+<script>
+(function() {
+    const methodSelect = document.getElementById('paymentMethod');
+    const referenceField = document.getElementById('referenceField');
+
+    function toggleReferenceField() {
+        referenceField.style.display = (methodSelect.value && methodSelect.value !== 'Cash') ? '' : 'none';
+    }
+
+    if (methodSelect) {
+        methodSelect.addEventListener('change', toggleReferenceField);
+        toggleReferenceField();
+    }
+})();
+</script>
+{% endblock %}

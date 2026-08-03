@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewpeort" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Purple Admin – Loan Manager</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendors/ti-icons/css/themify-icons.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendors/css/vendor.bundle.base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendors/font-awesome/css/font-awesome.min.css') }}">
+  <!-- Plugin css for this page -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendors/font-awesome/css/font-awesome.min.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css') }}">
+  <!-- End plugin css for this page -->
+  <!-- Layout styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/dashboard-activity.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+  <!-- End layout styles -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/favicon.png') }}" />
+</head>
+<body>
+  <div class="container-scroller">
+    <!-- Optional: remove the "Buy Now" banner if you don't want it -->
+    <div class="row p-0 m-0 proBanner" id="proBanner">
+      <div class="col-md-12 p-0 m-0">
+        <div class="card-body card-body-padding d-flex align-items-center justify-content-between">
+          <div class="ps-lg-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <p class="mb-0 font-weight-medium me-3 buy-now-text">Free 24/7 customer support, updates, and more with this template!</p>
+              <a href="https://www.bootstrapdash.com/product/purple-bootstrap-admin-template/" target="_blank" class="btn me-2 buy-now-btn border-0">Buy Now</a>
+            </div>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="https://www.bootstrapdash.com/product/purple-bootstrap-admin-template/"><i class="mdi mdi-home me-3 text-white"></i></a>
+            <button id="bannerClose" class="btn border-0 p-0">
+              <i class="mdi mdi-close text-white mr-0"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <!-- ====== NAVBAR ====== -->
+        <!-- partial:partials/_navbar.html -->
+        {% include "partial/navbar.html" %}
+
+    <div class="container-fluid page-body-wrapper">
+     <!-- ====== SIDEBAR ====== -->
+            <!-- partial:partials/_sidebar.html -->
+            {% include "partial/sidebar.html" %}
+      <!-- main panel -->
+      <div class="main-panel">
+
+        <div class="content-wrapper">
+          {% block content %}{% endblock %}
+        </div>
+        <!-- partial:partials/_footer.html -->
+        <footer class="footer">
+          <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © 2025 <a href="https://www.bootstrapdash.com/" target="_blank">BootstrapDash</a>. All rights reserved.</span>
+            <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">Hand-crafted & made with <i class="mdi mdi-heart text-danger"></i></span>
+          </div>
+        </footer>
+        <!-- partial -->
+      </div>
+      <!-- main-panel ends -->
+    </div>
+    <!-- page-body-wrapper ends -->
+  </div>
+  <!-- container-scroller -->
+
+  <!-- plugins:js -->
+  <script src="{{ url_for('static', filename='assets/vendors/js/vendor.bundle.base.js') }}"></script>
+  <!-- endinject -->
+  <!-- Plugin js for this page -->
+  <script src="{{ url_for('static', filename='assets/vendors/chart.js/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js') }}"></script>
+  <!-- End plugin js for this page -->
+  <!-- inject:js -->
+  <script src="{{ url_for('static', filename='assets/js/off-canvas.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/js/misc.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/js/settings.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/js/todolist.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/js/jquery.cookie.js') }}"></script>
+  <!-- endinject -->
+  <!-- Custom js for this page -->
+  <script>
+    // Pass Flask data to JavaScript global variables
+    var monthLabels = {{ month_labels|safe }};
+    var applicationsData = {{ applications_data|safe }};
+    var disbursementsData = {{ disbursements_data|safe }};
+    var paymentsData = {{ payments_data|safe }};
+    var statusLabels = {{ status_labels|safe }};
+    var statusData = {{ status_data|safe }};
+</script>
+  <script src="{{ url_for('static', filename='assets/js/dashboard.js') }}"></script>
+  <!-- End custom js for this page -->
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SweetAlert2 Helper -->
+    <script src="{{ url_for('static', filename='assets/js/swal-helper.js') }}"></script>
+
+    <!-- Flash Messages -->
+    {% include "partial/swal_flash.html" %}
+
+</body>
+</html>

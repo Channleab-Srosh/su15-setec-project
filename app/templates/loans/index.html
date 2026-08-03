@@ -1,0 +1,225 @@
+{#{% extends "layouts/base.html" %}#}
+{#{% block title %}Loans{% endblock %}#}
+{#{% block content %}#}
+{#<div class="card">#}
+{#  <div class="card-header">#}
+{#    <h4>Loans</h4>#}
+{#    <a href="{{ url_for('loans.apply') }}" class="btn btn-primary float-end">Apply Loan</a>#}
+{#  </div>#}
+{#  <div class="card-body">#}
+{#    <table class="table table-striped">#}
+{#      <thead><tr><th>No</th><th>Borrower</th><th>Amount</th><th>Rate</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>#}
+{#      <tbody>#}
+{#        {% for loan in loans %}#}
+{#        <tr>#}
+{#          <td>{{ loop.index }}</td>#}
+{#          <td>{{ loan.borrower.full_name }}</td>#}
+{#          <td>${{ loan.loan_amount }}</td>#}
+{#          <td>{{ loan.interest_rate }}%</td>#}
+{#          <td>{{ loan.duration_month }} mo</td>#}
+{#          <td><span class="badge bg-{{ 'warning' if loan.status=='PENDING' else 'success' if loan.status=='APPROVED' else 'danger' if loan.status=='REJECTED' else 'info' }}">{{ loan.status }}</span></td>#}
+{#          <td>#}
+{#            {% if loan.status == 'PENDING' and current_user.is_admin %}#}
+{#              <form method="POST" action="{{ url_for('loans.approve', id=loan.loan_id) }}" style="display:inline;">#}
+{#                <button type="submit" class="btn btn-sm btn-success">Approve</button>#}
+{#              </form>#}
+{##}
+{#              <form method="POST" action="{{ url_for('loans.reject', id=loan.loan_id) }}" style="display:inline;">#}
+{#                <button type="button" class="btn btn-gradient-danger btn-sm"#}
+{#                        onclick="confirmReject('{{ url_for('loans.reject', id=loan.loan_id) }}', 'Loan')">#}
+{#                        Reject#}
+{#                </button>#}
+{#                <button type="button" class="btn btn-sm btn-danger" onclick="confirmReject({{ loan.loan_id }})">#}
+{#                    Reject#}
+{#                </button>#}
+{#              </form>#}
+{#            {% endif %}#}
+{#            <a href="{{ url_for('loans.detail', id=loan.loan_id) }}" class="btn btn-sm btn-info">#}
+{#                <i class="mdi mdi-eye"></i> View#}
+{#            </a>#}
+{#          </td>#}
+{#        </tr>#}
+{#        {% else %}#}
+{#        <tr><td colspan="7" class="text-center">No loans.</td></tr>#}
+{#        {% endfor %}#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{#</div>#}
+{#{% endblock %}#}
+
+
+{% extends "layouts/base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-cash-multiple"></i>
+        </span> Loans
+    </h3>
+    <div>
+        <a href="{{ url_for('loans.apply') }}" class="btn btn-gradient-primary">
+            <i class="mdi mdi-plus"></i> New Loan Application
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <!-- Search / Filter Bar -->
+        <div class="row mb-3 g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="mdi mdi-magnify"></i></span>
+                    <input type="text" id="loanSearch" class="form-control border-start-0" placeholder="Search borrower name...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="statusFilter" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3 ms-auto text-md-end">
+                <span class="text-muted small">{{ loans|length }} loan{{ 's' if loans|length != 1 else '' }} found</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="loansTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Borrower</th>
+                        <th>Amount</th>
+                        <th>Rate</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                    <tr class="loan-row" data-status="{{ loan.status }}" data-borrower="{{ loan.borrower.full_name|lower }}">
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-initials me-2">
+                                    {{ loan.borrower.full_name.split(' ')[0][0] }}{{ (loan.borrower.full_name.split(' ')[1][0] if loan.borrower.full_name.split(' ')|length > 1 else '') }}
+                                </div>
+                                <span>{{ loan.borrower.full_name }}</span>
+                            </div>
+                        </td>
+                        <td>${{ '{:,.2f}'.format(loan.loan_amount|float) }}</td>
+                        <td>{{ loan.interest_rate }}%</td>
+                        <td>{{ loan.duration_month }} mo</td>
+                        <td>
+                            <span class="badge badge-gradient-{{ 'warning' if loan.status=='PENDING' else 'success' if loan.status=='APPROVED' else 'danger' if loan.status=='REJECTED' else 'info' }} status-pill">
+                                {{ loan.status }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1 align-items-center">
+                                {% if loan.status == 'PENDING' and current_user.is_admin %}
+                                <form method="POST" action="{{ url_for('loans.approve', id=loan.loan_id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Approve">
+                                        <i class="mdi mdi-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('loans.reject', id=loan.loan_id) }}" class="d-inline">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Reject"
+                                            onclick="confirmReject('{{ url_for('loans.reject', id=loan.loan_id) }}', 'Loan')">
+                                        <i class="mdi mdi-close"></i> Reject
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if loan.status == 'APPROVED' %}
+                                <a href="{{ url_for('loans.download_pdf', id=loan.loan_id) }}" class="btn btn-sm btn-outline-secondary" title="Download Staff PDF">
+                                    <i class="mdi mdi-file-pdf-box"></i> PDF
+                                </a>
+                                {% endif %}
+                                <a href="{{ url_for('loans.detail', id=loan.loan_id) }}" class="btn btn-sm btn-icon" title="View details">
+                                    <i class="mdi mdi-eye-outline"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No loans found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div id="noResultsMsg" class="text-center text-muted py-4" style="display:none;">
+                No loans match your search.
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-initials {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e8ecf5;
+    color: #4d5b78;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.status-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 12px;
+}
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #fff;
+}
+.btn-icon:hover {
+    background: #f5f6fa;
+}
+</style>
+
+<script>
+(function() {
+    const searchInput = document.getElementById('loanSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const rows = Array.from(document.querySelectorAll('.loan-row'));
+    const noResultsMsg = document.getElementById('noResultsMsg');
+
+    function applyFilters() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        const status = statusFilter.value;
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const matchesSearch = !searchTerm || row.dataset.borrower.includes(searchTerm);
+            const matchesStatus = !status || row.dataset.status === status;
+            const visible = matchesSearch && matchesStatus;
+            row.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
+        });
+
+        noResultsMsg.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+})();
+</script>
+{% endblock %}

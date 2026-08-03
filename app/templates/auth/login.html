@@ -1,0 +1,331 @@
+{#{% extends "layouts/login_base.html" %}#}
+{##}
+{#{% block content %}#}
+{#<div class="auth-form-light text-left py-5 px-4">#}
+{#    <div class="brand-logo">#}
+{#        <img src="{{ url_for('static', filename='assets/images/logo.svg') }}" alt="logo">#}
+{#    </div>#}
+{#    <h4>Hello! let's get started</h4>#}
+{#    <h6 class="font-weight-light">Sign in to continue.</h6>#}
+{##}
+{#    {% with messages = get_flashed_messages(with_categories=true) %}#}
+{#        {% for category, message in messages %}#}
+{#            <div class="alert alert-{{ category }}">{{ message }}</div>#}
+{#        {% endfor %}#}
+{#    {% endwith %}#}
+{##}
+{#    <form method="POST" class="pt-3">#}
+{#        <div class="form-group">#}
+{#            <input type="text" name="username" class="form-control form-control-lg" placeholder="Username" required>#}
+{#        </div>#}
+{#        <div class="form-group">#}
+{#            <input type="password" name="password" class="form-control form-control-lg" placeholder="Password" required>#}
+{#        </div>#}
+{#        <div class="mt-3">#}
+{#            <button type="submit" class="btn btn-block btn-gradient-primary btn-lg font-weight-medium auth-form-btn">SIGN IN</button>#}
+{#        </div>#}
+{#    </form>#}
+{#</div>#}
+{#{% endblock %}#}
+
+{#{% extends "layouts/login_base.html" %}#}
+{#2 version #}
+{#{% block title %}Login | Loan Management System{% endblock %}#}
+{#{% block content %}#}
+{#<div class="login-container">#}
+{#    <!-- Left Side -->#}
+{#    <div class="login-left">#}
+{#        <div class="logo-area">#}
+{#            <div class="loan-logo">#}
+{#                <div class="logo-icon">#}
+{#                    <i class="mdi mdi-bank"></i>#}
+{#                </div>#}
+{#                <div>#}
+{#                    <h2>LoanHub</h2>#}
+{#                    <p>Loan Management System</p>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#        <div class="welcome-text">#}
+{#            <h1>Manage Loans Smarter</h1>#}
+{#            <p>#}
+{#                Securely manage borrowers, repayments,#}
+{#                loan schedules and financial reports#}
+{#                in one centralized platform.#}
+{#            </p>#}
+{#        </div>#}
+{#        <div class="feature-list">#}
+{#            <div class="feature-item">#}
+{#                <i class="mdi mdi-account-group"></i>#}
+{#                <span>Borrower Management</span>#}
+{#            </div>#}
+{#            <div class="feature-item">#}
+{#                <i class="mdi mdi-cash-multiple"></i>#}
+{#                <span>Loan Tracking</span>#}
+{#            </div>#}
+{#            <div class="feature-item">#}
+{#                <i class="mdi mdi-calendar-check"></i>#}
+{#                <span>Repayment Schedule</span>#}
+{#            </div>#}
+{#            <div class="feature-item">#}
+{#                <i class="mdi mdi-chart-line"></i>#}
+{#                <span>Financial Reports</span>#}
+{#            </div>#}
+{#            <div class="feature-item">#}
+{#                <i class="mdi mdi-shield-lock"></i>#}
+{#                <span>Enterprise Security</span>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <!-- Right Side -->#}
+{#    <div class="login-right">#}
+{#        <div class="login-card">#}
+{#            <h2>Welcome Back</h2>#}
+{#            <p class="subtitle">#}
+{#                Sign in to continue to your dashboard.#}
+{#            </p>#}
+{#            {% with messages = get_flashed_messages(with_categories=true) %}#}
+{#                {% for category, message in messages %}#}
+{#                    <div class="alert alert-{{ category }}">#}
+{#                        {{ message }}#}
+{#                    </div>#}
+{#                {% endfor %}#}
+{#            {% endwith %}#}
+{#            <form method="POST">#}
+{#                <div class="mb-3">#}
+{#                    <label class="form-label">Username</label>#}
+{#                    <div class="input-group">#}
+{#                        <span class="input-group-text">#}
+{#                            <i class="mdi mdi-account-outline"></i>#}
+{#                        </span>#}
+{#                        <input#}
+{#                            type="text"#}
+{#                            class="form-control"#}
+{#                            name="username"#}
+{#                            placeholder="Enter your username"#}
+{#                            required>#}
+{#                    </div>#}
+{#                </div>#}
+{#                <div class="mb-4">#}
+{#                    <label class="form-label">#}
+{#                        Password#}
+{#                    </label>#}
+{##}
+{#                    <div class="input-group">#}
+{##}
+{#                        <span class="input-group-text">#}
+{#                            <i class="mdi mdi-lock-outline"></i>#}
+{#                        </span>#}
+{##}
+{#                        <input#}
+{#                            type="password"#}
+{#                            class="form-control"#}
+{#                            name="password"#}
+{#                            placeholder="Enter your password"#}
+{#                            required>#}
+{##}
+{#                    </div>#}
+{##}
+{#                </div>#}
+{##}
+{#                <button class="btn login-btn w-100" type="submit">#}
+{##}
+{#                    <i class="mdi mdi-login"></i>#}
+{##}
+{#                    Sign In#}
+{##}
+{#                </button>#}
+{##}
+{#            </form>#}
+{##}
+{#            <div class="secure-info">#}
+{##}
+{#                <i class="mdi mdi-shield-check"></i>#}
+{##}
+{#                Your session is protected with secure authentication.#}
+{##}
+{#            </div>#}
+{##}
+{#        </div>#}
+{##}
+{#    </div>#}
+{##}
+{#</div>#}
+{##}
+{#{% endblock %}#}
+
+{% extends "layouts/login_base.html" %}
+
+{% block title %}Login | LoanHub Management System{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Left Side -->
+    <div class="login-left">
+        <div>
+            <div class="logo-area">
+                <div class="loan-logo">
+                    <div class="logo-icon">
+                        <i class="mdi mdi-hexagon-multiple-outline"></i>
+                    </div>
+                    <div>
+                        <h2>LoanHub</h2>
+                        <p>Management System</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-badge">
+                <i class="mdi mdi-bank"></i>
+            </div>
+            <p class="hero-badge-label">Loan Management</p>
+
+            <div class="welcome-text">
+                <h1>Manage Loans Smarter</h1>
+                <p>
+                    Securely manage borrowers, repayments, loan schedules
+                    and financial reports in one centralized platform.
+                </p>
+            </div>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="mdi mdi-account-group"></i>
+                    <span>Borrowers</span>
+                </div>
+                <div class="feature-item">
+                    <i class="mdi mdi-cash-multiple"></i>
+                    <span>Loans</span>
+                </div>
+                <div class="feature-item">
+                    <i class="mdi mdi-calendar-check"></i>
+                    <span>Repayments</span>
+                </div>
+                <div class="feature-item">
+                    <i class="mdi mdi-chart-line"></i>
+                    <span>Reports</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer-card">
+            <div class="loan-logo">
+                <div class="logo-icon">
+                    <i class="mdi mdi-hexagon-multiple-outline"></i>
+                </div>
+                <div>
+                    <h2>LoanHub</h2>
+                    <p>Management System</p>
+                </div>
+            </div>
+            <p class="tagline">
+                Smart loan management for a better tomorrow.
+                Manage borrowers, loans, repayments and reports
+                efficiently in one place.
+            </p>
+            <div class="dots">
+                <span class="active"></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side -->
+    <div class="login-right">
+        <div class="login-card">
+            <div class="brand-header">
+                <div class="logo-icon">
+                    <i class="mdi mdi-hexagon-multiple-outline"></i>
+                </div>
+                <div>
+                    <h2>LoanHub</h2>
+                    <p>Management System</p>
+                </div>
+            </div>
+
+            <h1 class="form-title">Welcome Back</h1>
+            <p class="subtitle">Please enter your credentials to access your account.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="mdi mdi-account-outline"></i>
+                        </span>
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="username"
+                            placeholder="Enter your username"
+                            required>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="mdi mdi-lock-outline"></i>
+                        </span>
+                        <input
+                            type="password"
+                            class="form-control"
+                            name="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            required>
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
+                            <i class="mdi mdi-eye-outline"></i>
+                        </button>
+                    </div>
+                </div>
+
+{#                <div class="form-options">#}
+{#                    <a href="#" class="forgot-link">Forgot Password?</a>#}
+{#                </div>#}
+
+                <button class="btn login-btn w-100 mt-4" type="submit">
+                    <i class="mdi mdi-login"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="divider-text"><span>Need help?</span></div>
+
+            <div class="secure-info">
+                <i class="mdi mdi-shield-check"></i>
+                <div>
+                    <strong>Your data is secure with us</strong>
+                    We protect your information with the highest security standards.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const toggleBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function () {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            this.innerHTML = isHidden
+                ? '<i class="mdi mdi-eye-off-outline"></i>'
+                : '<i class="mdi mdi-eye-outline"></i>';
+        });
+    }
+</script>
+{% endblock %}

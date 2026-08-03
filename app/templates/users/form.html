@@ -1,0 +1,150 @@
+{#{% extends "layouts/base.html" %}#}
+{##}
+{#{% block content %}#}
+{#<div class="page-header">#}
+{#    <h3 class="page-title">#}
+{#        <span class="page-title-icon bg-gradient-primary text-white me-2">#}
+{#            <i class="mdi mdi-account-plus"></i>#}
+{#        </span> {{ 'Edit' if user else 'Add' }} User#}
+{#    </h3>#}
+{#</div>#}
+{##}
+{#<div class="row">#}
+{#    <div class="col-md-6 grid-margin stretch-card">#}
+{#        <div class="card">#}
+{#            <div class="card-body">#}
+{#                <form method="POST">#}
+{#                    <div class="mb-3">#}
+{#                        <label>Full Name *</label>#}
+{#                        <input type="text" name="full_name" class="form-control" value="{{ user.full_name if user else '' }}" required>#}
+{#                    </div>#}
+{#                    <div class="mb-3">#}
+{#                        <label>Username *</label>#}
+{#                        <input type="text" name="username" class="form-control" value="{{ user.username if user else '' }}" required>#}
+{#                    </div>#}
+{#                    <div class="mb-3">#}
+{#                        <label>Password</label>#}
+{#                        <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current">#}
+{#                    </div>#}
+{#                    <div class="mb-3">#}
+{#                        <label>Email</label>#}
+{#                        <input type="email" name="email" class="form-control" value="{{ user.email if user else '' }}">#}
+{#                    </div>#}
+{#                    <div class="mb-3">#}
+{#                        <label>Require password change on first login</label>#}
+{#                        <input type="checkbox" name="must_change_password" value="1" {% if user and user.must_change_password %}checked{% endif %}>#}
+{#                    </div>#}
+{#                    <div class="mb-3">#}
+{#                        <label>Role *</label>#}
+{#                        <select name="role" class="form-control" required>#}
+{#                            <option value="STAFF" {% if user and user.role == 'STAFF' %}selected{% endif %}>STAFF</option>#}
+{#                            <option value="ADMIN" {% if user and user.role == 'ADMIN' %}selected{% endif %}>ADMIN</option>#}
+{#                        </select>#}
+{#                    </div>#}
+{#                    {% if user %}#}
+{#                    <div class="mb-3">#}
+{#                        <label>Status</label>#}
+{#                        <select name="status" class="form-control">#}
+{#                            <option value="ACTIVE" {% if user.status == 'ACTIVE' %}selected{% endif %}>ACTIVE</option>#}
+{#                            <option value="INACTIVE" {% if user.status == 'INACTIVE' %}selected{% endif %}>INACTIVE</option>#}
+{#                        </select>#}
+{#                    </div>#}
+{#                    {% endif %}#}
+{#                    <button type="submit" class="btn btn-gradient-primary">{{ 'Update' if user else 'Create' }}</button>#}
+{#                    <a href="{{ url_for('users.index') }}" class="btn btn-light">Cancel</a>#}
+{#                </form>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{#{% endblock %}#}
+
+
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-account-plus"></i>
+        </span> {{ 'Edit' if user else 'Add' }} User
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('users.index') }}">Users</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Edit' if user else 'Add' }}</li>
+        </ul>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-1">{{ 'Edit User' if user else 'New User' }}</h5>
+                <p class="text-muted small mb-4">
+                    {% if user %}Update this account's details, role, or status.{% else %}Create a new staff or admin account.{% endif %}
+                </p>
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ user.full_name if user else '' }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Username *</label>
+                            <input type="text" name="username" class="form-control" value="{{ user.username if user else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+{#                        <div class="col-md-6 mb-3">#}
+{#                            <label class="form-label">Password</label>#}
+{#                            <input type="password" name="password" class="form-control" placeholder="Leave blank to keep current">#}
+{#                            <div class="form-text">{{ 'Leave blank to keep the current password.' if user else 'Set an initial password for this user.' }}</div>#}
+{#                        </div>#}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.email if user else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Role *</label>
+                            <select name="role" class="form-select" required>
+                                <option value="STAFF" {% if user and user.role == 'STAFF' %}selected{% endif %}>Staff</option>
+                                <option value="ADMIN" {% if user and user.role == 'ADMIN' %}selected{% endif %}>Admin</option>
+                            </select>
+                        </div>
+                        {% if user %}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="ACTIVE" {% if user.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+                                <option value="INACTIVE" {% if user.status == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-check mb-4 p-3 border rounded d-flex align-items-center gap-2">
+                        <input type="checkbox" class="form-check-input mt-0" id="mustChangePassword" name="must_change_password" value="1" {% if user and user.must_change_password %}checked{% endif %}>
+                        <label class="form-check-label mb-0" for="mustChangePassword">
+                            Require password change on first login
+                        </label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-gradient-primary">
+                            <i class="mdi mdi-check"></i> {{ 'Update User' if user else 'Create User' }}
+                        </button>
+                        <a href="{{ url_for('users.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

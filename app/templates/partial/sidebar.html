@@ -1,0 +1,42 @@
+<nav class="sidebar sidebar-offcanvas" id="sidebar">
+  <ul class="nav">
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('dashboard.index') }}">
+        <span class="menu-title">Dashboard</span>
+        <i class="mdi mdi-home menu-icon"></i>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('borrowers.index') }}">
+        <span class="menu-title">Borrowers</span>
+        <i class="mdi mdi-account-group menu-icon"></i>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('loans.index') }}">
+        <span class="menu-title">Loans</span>
+        <i class="mdi mdi-cash menu-icon"></i>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('payments.history') }}">
+        <span class="menu-title">Payments</span>
+        <i class="mdi mdi-credit-card menu-icon"></i>
+      </a>
+    </li>
+    {% if current_user.is_admin %}
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('users.index') }}">
+            <span class="menu-title">Users</span>
+            <i class="mdi mdi-account-multiple menu-icon"></i>
+        </a>
+    </li>
+    {% endif %}
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">
+        <span class="menu-title">Logout</span>
+        <i class="mdi mdi-logout menu-icon"></i>
+      </a>
+    </li>
+  </ul>
+</nav>

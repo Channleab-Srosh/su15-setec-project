@@ -1,0 +1,290 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<style>
+.activity-card-body { padding-bottom: 8px; }
+.activity-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; flex-wrap: nowrap; }
+.activity-card-header h4 { font-size: 16px; font-weight: 600; margin: 0; color: #1E293B; white-space: nowrap; }
+.activity-card-subtitle { font-size: 13px; color: #64748B; margin: 0 0 18px; }
+.range-tabs { display: flex; gap: 4px; background: #F8F7FC; border-radius: 8px; padding: 3px; flex-shrink: 0; }
+.range-tabs button { border: none; background: transparent; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 6px; cursor: pointer; color: #64748B; transition: background 0.15s ease, color 0.15s ease; }
+.range-tabs button.active { background: #ffffff; color: #1E293B; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.metric-tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+.metric-tile { cursor: pointer; background: #F8F7FC; border: 2px solid transparent; border-radius: 10px; padding: 12px 14px; transition: background 0.15s ease, border-color 0.15s ease; min-width: 0; }
+.metric-tile.active { background: #F2EFFE; border-color: #7F77DD; }
+.metric-tile .metric-label { font-size: 12px; font-weight: 600; margin: 0 0 4px; color: #64748B; }
+.metric-tile.active .metric-label { color: #3C3489; }
+.metric-tile .metric-value { font-size: 21px; font-weight: 700; margin: 0; color: #1E293B; }
+.metric-tile.active .metric-value { color: #26215C; }
+.activity-chart-wrap { position: relative; width: 100%; height: 300px; margin-top: 16px; }
+</style>
+        <!-- Page Header -->
+        <div class="page-header">
+            <h3 class="page-title">
+              <span class="page-title-icon bg-gradient-primary text-white">
+                <i class="mdi mdi-home"></i>
+              </span> Admin Dashboard
+            </h3>
+            <nav aria-label="breadcrumb">
+                <ul class="breadcrumb">
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row">
+            <div class="col-md-3 stretch-card grid-margin">
+                <div class="card bg-gradient-info card-img-holder text-white">
+                    <div class="card-body">
+                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"
+                             class="card-img-absolute" alt="circle-image"/>
+                        <h4 class="font-weight-normal mb-3">Total Borrowers <i
+                                class="mdi mdi-account-multiple mdi-24px float-right"></i></h4>
+                        <h2 class="mb-5" id="stat-customers">{{ total_borrowers }}</h2>
+                        <p class="card-text">Registered profiles</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 stretch-card grid-margin">
+                <div class="card bg-gradient-primary card-img-holder text-white">
+                    <div class="card-body">
+                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"
+                             class="card-img-absolute" alt="circle-image"/>
+                        <h4 class="font-weight-normal mb-3">Pending Loans <i
+                                class="mdi mdi-cash-multiple mdi-24px float-right"></i></h4>
+                        <h2 class="mb-5" id="stat-active-loans">{{ pending_loans }}</h2>
+                        <p class="card-text">Currently open loans</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 stretch-card grid-margin">
+                <div class="card bg-gradient-success card-img-holder text-white">
+                    <div class="card-body">
+                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"
+                             class="card-img-absolute" alt="circle-image"/>
+                        <h4 class="font-weight-normal mb-3">Approved Loans <i
+                                class="mdi mdi-trending-up mdi-24px float-right"></i></h4>
+                        <h2 class="mb-5" id="stat-disbursed">{{ approved_loans }}</h2>
+                        <p class="card-text">Active + Closed principal</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 stretch-card grid-margin">
+                <div class="card bg-gradient-danger card-img-holder text-white">
+                    <div class="card-body">
+                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"
+                             class="card-img-absolute" alt="circle-image"/>
+                        <h4 class="font-weight-normal mb-3">Overdue <i
+                                class="mdi mdi-trending-down mdi-24px float-right"></i></h4>
+                        <h2 class="mb-5" id="stat-collected">{{ overdue }}</h2>
+                        <p class="card-text">Repayments received</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<div class="row">
+    <div class="col-md-7 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body activity-card-body">
+                <div class="activity-card-header">
+                    <h4 class="card-title mb-0">Monthly Loan Activity</h4>
+                    <div class="range-tabs" id="rangeTabs">
+                        <button type="button" data-range="6">6M</button>
+                        <button type="button" data-range="12" class="active">12M</button>
+                    </div>
+                </div>
+                <p class="activity-card-subtitle">Track applications, disbursements and collections over time</p>
+
+                <div class="metric-tiles" id="metricTiles">
+                    <div class="metric-tile active" data-metric="apps" id="tile-apps">
+                        <p class="metric-label">Applications</p>
+                        <p class="metric-value" id="val-apps">0</p>
+                    </div>
+                    <div class="metric-tile" data-metric="disb" id="tile-disb">
+                        <p class="metric-label">Disbursed</p>
+                        <p class="metric-value" id="val-disb">$0</p>
+                    </div>
+                    <div class="metric-tile" data-metric="pay" id="tile-pay">
+                        <p class="metric-label">Collected</p>
+                        <p class="metric-value" id="val-pay">$0</p>
+                    </div>
+                </div>
+
+                <div class="activity-chart-wrap">
+                    <canvas id="loanActivityChart" role="img" aria-label="Bar chart of monthly loan applications, switchable to disbursed or collected amounts"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Loan Status Distribution</h4>
+                <div class="doughnutjs-wrapper d-flex justify-content-center">
+                    <canvas id="statusChart" width="300" height="300"></canvas>
+                </div>
+                <div id="status-chart-legend" class="rounded-legend legend-vertical legend-bottom-left pt-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--
+    Data hand-off only. dashboard.js (loaded in layouts/base.html) is the
+    SINGLE place that builds these charts. Do NOT add a second chart-building
+    <script> here — running two Chart.js instances against the same canvas
+    IDs is what caused the "Monthly Loan Activity" bars to render inflated /
+    seemingly unbounded, since both scripts were drawing on top of each other.
+-->
+<script>
+    var monthLabels = {{ month_labels|safe }};
+    var applicationsData = {{ applications_data|safe }};
+    var disbursementsData = {{ disbursements_data|safe }};
+    var paymentsData = {{ payments_data|safe }};
+    var statusLabels = {{ status_labels|safe }};
+    var statusData = {{ status_data|safe }};
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+{#{% extends "layouts/base.html" %}#}
+{#{% block title %}Dashboard{% endblock %}#}
+{#{% block content %}#}
+{#    <div class="content-wrapper">#}
+{#        <!-- Page Header -->#}
+{#        <div class="page-header">#}
+{#            <h3 class="page-title">#}
+{#              <span class="page-title-icon bg-gradient-primary text-white">#}
+{#                <i class="mdi mdi-home"></i>#}
+{#              </span> Admin Dashboard#}
+{#            </h3>#}
+{#            <nav aria-label="breadcrumb">#}
+{#                <ul class="breadcrumb">#}
+{#                    <li class="breadcrumb-item active" aria-current="page">#}
+{#                        <span></span>Overview <i#}
+{#                            class="mdi mdi-alert-circle-outline icon-sm text-primary align-middle"></i>#}
+{#                    </li>#}
+{#                </ul>#}
+{#            </nav>#}
+{#        </div>#}
+{##}
+{#        <!-- Stats Cards -->#}
+{#        <div class="row">#}
+{#            <div class="col-md-3 stretch-card grid-margin">#}
+{#                <div class="card bg-gradient-info card-img-holder text-white">#}
+{#                    <div class="card-body">#}
+{#                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"#}
+{#                             class="card-img-absolute" alt="circle-image"/>#}
+{#                        <h4 class="font-weight-normal mb-3">Total Borrowers <i#}
+{#                                class="mdi mdi-account-multiple mdi-24px float-right"></i></h4>#}
+{#                        <h2 class="mb-5" id="stat-customers">{{ total_borrowers }}</h2>#}
+{#                        <p class="card-text">Registered profiles</p>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="col-md-3 stretch-card grid-margin">#}
+{#                <div class="card bg-gradient-primary card-img-holder text-white">#}
+{#                    <div class="card-body">#}
+{#                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"#}
+{#                             class="card-img-absolute" alt="circle-image"/>#}
+{#                        <h4 class="font-weight-normal mb-3">Pending Loans <i#}
+{#                                class="mdi mdi-cash-multiple mdi-24px float-right"></i></h4>#}
+{#                        <h2 class="mb-5" id="stat-active-loans">{{ pending_loans }}</h2>#}
+{#                        <p class="card-text">Currently open loans</p>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="col-md-3 stretch-card grid-margin">#}
+{#                <div class="card bg-gradient-success card-img-holder text-white">#}
+{#                    <div class="card-body">#}
+{#                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"#}
+{#                             class="card-img-absolute" alt="circle-image"/>#}
+{#                        <h4 class="font-weight-normal mb-3">Approved Loans <i#}
+{#                                class="mdi mdi-trending-up mdi-24px float-right"></i></h4>#}
+{#                        <h2 class="mb-5" id="stat-disbursed">{{ approved_loans }}</h2>#}
+{#                        <p class="card-text">Active + Closed principal</p>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="col-md-3 stretch-card grid-margin">#}
+{#                <div class="card bg-gradient-danger card-img-holder text-white">#}
+{#                    <div class="card-body">#}
+{#                        <img src="{{ url_for('static', filename='assets/images/dashboard/circle.svg') }}"#}
+{#                             class="card-img-absolute" alt="circle-image"/>#}
+{#                        <h4 class="font-weight-normal mb-3">Overdue <i#}
+{#                                class="mdi mdi-trending-down mdi-24px float-right"></i></h4>#}
+{#                        <h2 class="mb-5" id="stat-collected">{{ overdue }}</h2>#}
+{#                        <p class="card-text">Repayments received</p>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{##}
+{##}
+{#<div class="row">#}
+{#    <div class="col-md-7 grid-margin stretch-card ">#}
+{#        <div class="activity-card">#}
+{#            <div class="activity-card-header">#}
+{#                <h4>Monthly Loan Activity</h4>#}
+{#                <div class="range-tabs" id="rangeTabs">#}
+{#                    <button type="button" data-range="6">6M</button>#}
+{#                    <button type="button" data-range="12" class="active">12M</button>#}
+{#                </div>#}
+{#            </div>#}
+{#            <p class="activity-card-subtitle">Track applications, disbursements and collections over time</p>#}
+{##}
+{#            <div class="metric-tiles" id="metricTiles">#}
+{#                <div class="metric-tile active" data-metric="apps" id="tile-apps">#}
+{#                    <p class="metric-label">Applications</p>#}
+{#                    <p class="metric-value" id="val-apps">0</p>#}
+{#                </div>#}
+{#                <div class="metric-tile" data-metric="disb" id="tile-disb">#}
+{#                    <p class="metric-label">Disbursed</p>#}
+{#                    <p class="metric-value" id="val-disb">$0</p>#}
+{#                </div>#}
+{#                <div class="metric-tile" data-metric="pay" id="tile-pay">#}
+{#                    <p class="metric-label">Collected</p>#}
+{#                    <p class="metric-value" id="val-pay">$0</p>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <div class="activity-chart-wrap">#}
+{#                <canvas id="loanActivityChart" role="img" aria-label="Bar chart of monthly loan applications, switchable to disbursed or collected amounts"></canvas>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#    <div class="col-md-5 grid-margin stretch-card">#}
+{#        <div class="card">#}
+{#            <div class="card-body">#}
+{#                <h4 class="card-title">Loan Status Distribution</h4>#}
+{#                <div class="doughnutjs-wrapper d-flex justify-content-center">#}
+{#                    <canvas id="statusChart" width="300" height="300"></canvas>#}
+{#                </div>#}
+{#                <div id="status-chart-legend" class="rounded-legend legend-vertical legend-bottom-left pt-4"></div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#    var monthLabels = {{ month_labels|safe }};#}
+{#    var applicationsData = {{ applications_data|safe }};#}
+{#    var disbursementsData = {{ disbursements_data|safe }};#}
+{#    var paymentsData = {{ payments_data|safe }};#}
+{#    var statusLabels = {{ status_labels|safe }};#}
+{#    var statusData = {{ status_data|safe }};#}
+{#</script>#}
+{#{% endblock %}#}
+
+

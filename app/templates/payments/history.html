@@ -1,0 +1,214 @@
+{#{% extends "layouts/base.html" %}#}
+{#{% block title %}Payment History{% endblock %}#}
+{#{% block content %}#}
+{#<div class="card">#}
+{#  <div class="card-header"><h4>Payment History</h4></div>#}
+{#  <div class="card-body">#}
+{#    <table class="table table-striped">#}
+{#      <thead><tr><th>No</th><th>Schedule</th><th>Loan</th><th>Amount</th><th>Method</th><th>Date</th><th>Received By</th></tr></thead>#}
+{#      <tbody>#}
+{#        {% for p in payments %}#}
+{#        <tr>#}
+{#          <td>{{ loop.index }}</td>#}
+{#          <td>{{ p.schedule_id }}</td>#}
+{#          <td>{{ p.schedule.loan_id }}</td>#}
+{#          <td>${{ p.amount_paid }}</td>#}
+{#          <td>{{ p.payment_method }}</td>#}
+{#          <td>{{ p.payment_date }}</td>#}
+{#          <td>{{ p.received_by }}</td>#}
+{#            <td>#}
+{#                <form method="POST" action="{{ url_for('payments.delete', id=p.payment_id) }}"#}
+{#                      style="display:inline;"#}
+{#                      id="delete-form-{{ p.payment_id }}">#}
+{#                    <button type="button" class="btn btn-gradient-danger btn-sm"#}
+{#                            onclick="confirmDeleteItem('Payment', 'Payment #{{ p.payment_id }}', 'delete-form-{{ p.payment_id }}')">#}
+{#                        <i class="mdi mdi-delete"></i>#}
+{#                    </button>#}
+{#                </form>#}
+{#            </td>#}
+{#        </tr>#}
+{#        {% else %}#}
+{#        <tr><td colspan="7" class="text-center">No payments.</td></tr>#}
+{#        {% endfor %}#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{#</div>#}
+{#{% endblock %}#}
+
+{% extends "layouts/base.html" %}
+{% block title %}Payment History{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-history"></i>
+        </span> Payment History
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">Payments</li>
+        </ul>
+    </nav>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <h4 class="card-title mb-0">All Payments</h4>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">{{ payments|length }} payment{{ 's' if payments|length != 1 else '' }}</span>
+                <a href="{{ url_for('payments.select') }}" class="btn btn-gradient-primary btn-sm">
+                    <i class="mdi mdi-plus"></i> Add Payment
+                </a>
+            </div>
+        </div>
+        <p class="text-muted small mb-3">All recorded payments across loans.</p>
+
+        <!-- Search / Filter Bar -->
+        <div class="row mb-3 g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="mdi mdi-magnify"></i></span>
+                    <input type="text" id="paymentSearch" class="form-control border-start-0" placeholder="Search loan ID, reference, or receiver...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="methodFilter" class="form-select">
+                    <option value="">All methods</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank">Bank</option>
+                    <option value="ABA">ABA</option>
+                    <option value="ACLEDA">ACLEDA</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="paymentsTable">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Loan</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reference No.</th>
+                        <th>Date</th>
+                        <th>Received By</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr class="payment-row" data-method="{{ p.payment_method }}" data-search="{{ p.schedule.loan_id }} {{ p.reference_no|default('', true)|lower }} {{ user_lookup.get(p.received_by, p.received_by)|lower }}">
+                        <td>{{ loop.index }}</td>
+                        <td>#{{ p.schedule.loan_id }}</td>
+                        <td class="fw-semibold">${{ '{:,.2f}'.format(p.amount_paid|float) }}</td>
+                        <td>
+                            <span class="badge badge-gradient-{{ 'secondary' if p.payment_method == 'Cash' else 'info' }} status-pill">
+                                {{ p.payment_method }}
+                            </span>
+                        </td>
+                        <td class="text-muted">{{ p.reference_no or '—' }}</td>
+                        <td>{{ p.payment_date }}</td>
+                        <td>{{ user_lookup.get(p.received_by, p.received_by) }}</td>
+                        <td class="text-end">
+                            <form method="POST" action="{{ url_for('payments.delete', id=p.payment_id) }}"
+                                  class="d-inline"
+                                  id="delete-form-{{ p.payment_id }}">
+                                <button type="button" class="btn btn-sm btn-icon btn-icon-danger" title="Delete"
+                                        onclick="deletePaymentRow({{ p.payment_id }})">
+                                    <i class="mdi mdi-trash-can-outline"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No payments.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div id="noResultsMsg" class="text-center text-muted py-4" style="display:none;">
+                No payments match your search.
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.status-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 12px;
+}
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #fff;
+    color: #4d5b78;
+}
+.btn-icon:hover {
+    background: #f5f6fa;
+}
+.btn-icon-danger {
+    color: #dc3545;
+    border-color: #f1c1c7;
+}
+.btn-icon-danger:hover {
+    background: #fdecee;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function deletePaymentRow(paymentId) {
+    Swal.fire({
+        title: 'Delete this payment?',
+        text: 'Payment #' + paymentId + ' will be permanently removed. This cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#dc3545',
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById('delete-form-' + paymentId).submit();
+        }
+    });
+}
+
+(function() {
+    const searchInput = document.getElementById('paymentSearch');
+    const methodFilter = document.getElementById('methodFilter');
+    const rows = Array.from(document.querySelectorAll('.payment-row'));
+    const noResultsMsg = document.getElementById('noResultsMsg');
+
+    function applyFilters() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        const method = methodFilter.value;
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const matchesSearch = !searchTerm || row.dataset.search.includes(searchTerm);
+            const matchesMethod = !method || row.dataset.method === method;
+            const visible = matchesSearch && matchesMethod;
+            row.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
+        });
+
+        noResultsMsg.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (methodFilter) methodFilter.addEventListener('change', applyFilters);
+})();
+</script>
+{% endblock %}

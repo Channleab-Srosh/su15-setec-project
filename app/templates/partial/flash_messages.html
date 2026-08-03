@@ -1,0 +1,18 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                {% for category, message in messages %}
+                    Swal.fire({
+                        icon: '{{ category }}',
+                        title: '{{ category|capitalize }}',
+                        text: '{{ message }}',
+                        timer: 3000,
+                        showConfirmButton: true,
+                        confirmButtonColor: '{% if category == "success" %}#28a745{% elif category == "danger" %}#dc3545{% elif category == "warning" %}#ffc107{% else %}#17a2b8{% endif %}'
+                    });
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
+{% endwith %}

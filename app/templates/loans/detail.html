@@ -1,0 +1,260 @@
+{#{% extends "layouts/base.html" %}#}
+{##}
+{#{% block content %}#}
+{#<div class="page-header">#}
+{#    <h3 class="page-title">#}
+{#        <span class="page-title-icon bg-gradient-primary text-white me-2">#}
+{#            <i class="mdi mdi-cash"></i>#}
+{#        </span> Loan Details#}
+{#    </h3>#}
+{#    <nav aria-label="breadcrumb">#}
+{#        <ul class="breadcrumb">#}
+{#            <li class="breadcrumb-item"><a href="{{ url_for('loans.index') }}">Loans</a></li>#}
+{#            <li class="breadcrumb-item active" aria-current="page">Detail</li>#}
+{#        </ul>#}
+{#    </nav>#}
+{#</div>#}
+{##}
+{#<div class="row">#}
+{#    <div class="col-md-6 grid-margin stretch-card">#}
+{#        <div class="card">#}
+{#            <div class="card-body">#}
+{#                <h4 class="card-title">Loan Information</h4>#}
+{#                <p><strong>Borrower:</strong> {{ loan.borrower.full_name }}</p>#}
+{#                <p><strong>Amount:</strong> ${{ loan.loan_amount }}</p>#}
+{#                <p><strong>Interest Rate:</strong> {{ loan.interest_rate }}%</p>#}
+{#                <p><strong>Duration:</strong> {{ loan.duration_month }} months</p>#}
+{#                <p><strong>Status:</strong> <span class="badge badge-gradient-{{ 'warning' if loan.status=='PENDING' else 'success' if loan.status=='APPROVED' else 'danger' if loan.status=='REJECTED' else 'info' }}">{{ loan.status }}</span></p>#}
+{#                <p><strong>Application Date:</strong> {{ loan.application_date }}</p>#}
+{#                {% if loan.approval_date %}#}
+{#                <p><strong>Approval Date:</strong> {{ loan.approval_date }}</p>#}
+{#                {% endif %}#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <div class="col-md-12 grid-margin stretch-card">#}
+{#        <div class="card">#}
+{#            <div class="card-body">#}
+{#                <h4 class="card-title">Repayment Schedule</h4>#}
+{#                <!-- Download Buttons -->#}
+{#                <div class="row mb-3">#}
+{#                    <div class="col-md-12">#}
+{#                        <div class="d-flex gap-2 flex-wrap">#}
+{#                            <a href="{{ url_for('loans.download_pdf', id=loan.loan_id) }}" class="btn btn-gradient-primary btn-sm">#}
+{#                                <i class="mdi mdi-file-pdf"></i> Staff PDF#}
+{#                            </a>#}
+{#                            <a href="{{ url_for('loans.download_customer_pdf', id=loan.loan_id) }}" class="btn btn-gradient-success btn-sm">#}
+{#                                <i class="mdi mdi-file-pdf"></i> Customer PDF#}
+{#                            </a>#}
+{#                            <a href="{{ url_for('loans.index') }}" class="btn btn-light btn-sm">#}
+{#                                <i class="mdi mdi-arrow-left"></i> Back#}
+{#                            </a>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#                         <a href="{{ url_for('loans.download_pdf', id=loan.loan_id) }}" class="btn btn-gradient-primary btn-sm">#}
+{#                    <i class="mdi mdi-file-pdf"></i> Download PDF#}
+{#                </a>#}
+{#                <div class="table-responsive">#}
+{#                    <table class="table">#}
+{#                        <thead>#}
+{#                            <tr>#}
+{#                                <th>No</th>#}
+{#                                <th>Due Date</th>#}
+{#                                <th>Principal</th>#}
+{#                                <th>Interest</th>#}
+{#                                <th>Total Payment</th>#}
+{#                                <th>Balance</th>#}
+{#                                <th>Status</th>#}
+{#                            </tr>#}
+{#                        </thead>#}
+{#                        <tbody>#}
+{#                            {% for s in schedules %}#}
+{#                            <tr>#}
+{#                                <td>{{ s.installment_no }}</td>#}
+{#                                <td>{{ s.due_date }}</td>#}
+{#                                <td>${{ s.principal }}</td>#}
+{#                                <td>${{ s.interest }}</td>#}
+{#                                <td>${{ s.total_payment }}</td>#}
+{#                                <td>${{ s.balance }}</td>#}
+{#                                <td>#}
+{#                                    <span class="badge badge-gradient-{{ 'warning' if s.status=='PENDING' else 'success' if s.status=='PAID' else 'danger' }}">#}
+{#                                        {{ s.status }}#}
+{#                                    </span>#}
+{#                                </td>#}
+{#                            </tr>#}
+{#                            {% else %}#}
+{#                            <tr><td colspan="7" class="text-center">No schedule generated yet.</td></tr>#}
+{#                            {% endfor %}#}
+{#                        </tbody>#}
+{#                    </table>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{#{% endblock %}#}
+
+
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-cash"></i>
+        </span> Loan Details
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('loans.index') }}">Loans</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Detail</li>
+        </ul>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar-initials-lg me-3">
+                        {{ loan.borrower.full_name.split(' ')[0][0] }}{{ (loan.borrower.full_name.split(' ')[1][0] if loan.borrower.full_name.split(' ')|length > 1 else '') }}
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ loan.borrower.full_name }}</h5>
+                        <span class="badge badge-gradient-{{ 'warning' if loan.status=='PENDING' else 'success' if loan.status=='APPROVED' else 'danger' if loan.status=='REJECTED' else 'info' }} status-pill mt-1">
+                            {{ loan.status }}
+                        </span>
+                    </div>
+                </div>
+                <hr>
+                <div class="info-row">
+                    <span class="info-label">Loan ID</span>
+                    <span class="info-value">#{{ loan.loan_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Amount</span>
+                    <span class="info-value">${{ '{:,.2f}'.format(loan.loan_amount|float) }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Interest Rate</span>
+                    <span class="info-value">{{ loan.interest_rate }}%</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ loan.duration_month }} months</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Application Date</span>
+                    <span class="info-value">{{ loan.application_date }}</span>
+                </div>
+                {% if loan.approval_date %}
+                <div class="info-row">
+                    <span class="info-label">Approval Date</span>
+                    <span class="info-value">{{ loan.approval_date }}</span>
+                </div>
+                {% endif %}
+                {% if loan.status == 'REJECTED' and loan.rejection_reason %}
+                <div class="info-row">
+                    <span class="info-label">Rejection Reason</span>
+                    <span class="info-value">{{ loan.rejection_reason }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+                    <h4 class="card-title mb-0">Repayment Schedule</h4>
+                    <div class="btn-group">
+                        <a href="{{ url_for('loans.download_pdf', id=loan.loan_id) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="mdi mdi-file-pdf-box"></i> Staff PDF
+                        </a>
+                        <a href="{{ url_for('loans.download_customer_pdf', id=loan.loan_id) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="mdi mdi-file-pdf-box"></i> Customer PDF
+                        </a>
+                        <a href="{{ url_for('loans.index') }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="mdi mdi-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Due Date</th>
+                                <th>Principal</th>
+                                <th>Interest</th>
+                                <th>Total Payment</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in schedules %}
+                            <tr>
+                                <td>{{ s.installment_no }}</td>
+                                <td>{{ s.due_date }}</td>
+                                <td>${{ '{:,.2f}'.format(s.principal|float) }}</td>
+                                <td>${{ '{:,.2f}'.format(s.interest|float) }}</td>
+                                <td>${{ '{:,.2f}'.format(s.total_payment|float) }}</td>
+                                <td>${{ '{:,.2f}'.format(s.balance|float) }}</td>
+                                <td>
+                                    <span class="badge badge-gradient-{{ 'warning' if s.status=='PENDING' else 'success' if s.status=='PAID' else 'danger' }} status-pill">
+                                        {{ s.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="7" class="text-center text-muted py-4">No schedule generated yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-initials-lg {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #e8ecf5;
+    color: #4d5b78;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.status-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 12px;
+}
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+}
+.info-label {
+    color: #8a94a6;
+}
+.info-value {
+    font-weight: 500;
+    text-align: right;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "layouts/base.html" %}
+{% block title %}Add Payment{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-cash-plus"></i>
+        </span> Add Payment
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('payments.history') }}">Payments</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Add Payment</li>
+        </ul>
+    </nav>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <h4 class="card-title mb-0">Outstanding Installments</h4>
+            <span class="text-muted small">{{ schedules|length }} unpaid</span>
+        </div>
+        <p class="text-muted small mb-3">Select the installment you want to record a payment for.</p>
+
+        <div class="row mb-3 g-2 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="mdi mdi-magnify"></i></span>
+                    <input type="text" id="scheduleSearch" class="form-control border-start-0" placeholder="Search borrower or loan ID...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="statusFilter" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="OVERDUE">Overdue</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="scheduleTable">
+                <thead>
+                    <tr>
+                        <th>Loan</th>
+                        <th>Borrower</th>
+                        <th>Installment</th>
+                        <th>Due Date</th>
+                        <th>Total Payment</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in schedules %}
+                    <tr class="schedule-row" data-status="{{ s.status }}" data-search="{{ s.borrower_name|lower }} {{ s.loan_id }}">
+                        <td>#{{ s.loan_id }}</td>
+                        <td>{{ s.borrower_name }}</td>
+                        <td>#{{ s.installment_no }}</td>
+                        <td>{{ s.due_date }}</td>
+                        <td class="fw-semibold">${{ '{:,.2f}'.format(s.total_payment|float) }}</td>
+                        <td>
+                            <span class="badge badge-gradient-{{ 'warning' if s.status=='PENDING' else 'danger' }} status-pill">
+                                {{ s.status }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('payments.record', schedule_id=s.schedule_id) }}" class="btn btn-sm btn-gradient-success">
+                                <i class="mdi mdi-cash-check"></i> Record
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No outstanding installments. Everything is paid up.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div id="noResultsMsg" class="text-center text-muted py-4" style="display:none;">
+                No installments match your search.
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.status-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 12px;
+}
+</style>
+
+<script>
+(function() {
+    const searchInput = document.getElementById('scheduleSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const rows = Array.from(document.querySelectorAll('.schedule-row'));
+    const noResultsMsg = document.getElementById('noResultsMsg');
+
+    function applyFilters() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        const status = statusFilter.value;
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const matchesSearch = !searchTerm || row.dataset.search.includes(searchTerm);
+            const matchesStatus = !status || row.dataset.status === status;
+            const visible = matchesSearch && matchesStatus;
+            row.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
+        });
+
+        noResultsMsg.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+})();
+</script>
+{% endblock %}

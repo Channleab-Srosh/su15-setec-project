@@ -1,0 +1,95 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-account-group"></i>
+        </span> Borrowers List
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">
+                <span></span>Borrowers
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-12 grid-margin">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">All Borrowers</h4>
+                    <a href="{{ url_for('borrowers.create') }}" class="btn btn-gradient-primary btn-sm">
+                        <i class="mdi mdi-plus"></i> Add Borrower
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Full Name</th>
+                                <th>Gender</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>National ID</th>
+                                <th>Occupation</th>
+                                <th>Income</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in borrowers %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ b.full_name }}</td>
+                                <td>{{ b.gender }}</td>
+                                <td>{{ b.phone or '—' }}</td>
+                                <td>{{ b.email or '—' }}</td>
+                                <td>{{ b.national_id or '—' }}</td>
+                                <td>{{ b.occupation or '—' }}</td>
+                                <td>${{ b.monthly_income or 0 }}</td>
+                                <td>
+                                    {% if b.status == 'ACTIVE' %}
+                                        <span class="badge badge-gradient-success">ACTIVE</span>
+                                    {% else %}
+                                        <span class="badge badge-gradient-danger">INACTIVE</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('borrowers.edit', id=b.borrower_id) }}" class="btn btn-gradient-warning btn-sm">
+                                        <i class="mdi mdi-pencil"></i>
+                                    </a>
+{#                                    <form method="POST" action="{{ url_for('borrowers.delete', id=b.borrower_id) }}" style="display:inline;" onsubmit="return confirm('Delete this borrower?');">#}
+{#                                        <button type="submit" class="btn btn-gradient-danger btn-sm">#}
+{#                                            <i class="mdi mdi-delete"></i>#}
+{#                                        </button>#}
+{#                                    </form>#}
+                                    <form method="POST" action="{{ url_for('borrowers.delete', id=b.borrower_id) }}" style="display:inline;"
+                                          id="delete-form-{{ b.borrower_id }}">
+                                        <button type="button" class="btn btn-gradient-danger btn-sm"
+                                                onclick="confirmDeleteItem('Borrower', '{{ b.full_name }}', 'delete-form-{{ b.borrower_id }}')">
+                                            <i class="mdi mdi-delete"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-4">No borrowers registered yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
